@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Gestión de Tareas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos Lucide para un look moderno -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Transiciones suaves */
+        .task-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Estilo para checkbox personalizado */
+        .custom-checkbox:checked {
+            background-color: #10B981; /* Emerald 500 */
+            border-color: #10B981;
+        }
+        .custom-checkbox:checked + div {
+            text-decoration: line-through;
+            color: #9CA3AF; /* Gray 400 */
+        }
+        /* Ocultar scrollbar en modales pero permitir scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 z-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="bg-indigo-600 p-1.5 rounded-lg">
+                        <i data-lucide="check-square" class="text-white w-6 h-6"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900 tracking-tight">TaskFlow</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:block text-sm text-gray-500">
+                        <span id="task-count">3</span> tareas pendientes
+                    </div>
+                    <button onclick="openModal()" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 shadow-lg shadow-gray-900/20">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Nueva Tarea
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Filtros y Búsqueda (Funcionalidad visual extra para UX) -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                <h2 class="text-2xl font-bold text-gray-800">Mis Tareas</h2>
+                <div class="flex bg-gray-200 p-1 rounded-lg">
+                    <button class="px-3 py-1 rounded-md text-sm font-medium bg-white text-gray-800 shadow-sm">Todas</button>
+                    <button class="px-3 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700">Pendientes</button>
+                    <button class="px-3 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700">Completadas</button>
+                </div>
+            </div>
+
+            <!-- Lista de Tareas -->
+            <div id="task-list" class="space-y-3">
+                <!-- Las tareas se inyectan aquí via JS, pero pongo unas de ejemplo iniciales -->
+                
+                <!-- Tarea 1 -->
+                <div class="task-card bg-white p-4 rounded-xl border border-gray-200 flex items-start gap-4 group" id="task-1">
+                    <div class="pt-1">
+                        <input type="checkbox" class="custom-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" onclick="toggleTask(1)">
+                    </div>
+                    <div class="flex-1 min-w-0 transition-all duration-200" id="content-1">
+                        <h3 class="text-base font-semibold text-gray-900 truncate">Revisar documentación de requerimientos</h3>
+                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">Analizar el PDF de especificación para asegurar que todos los casos de uso están cubiertos en el prototipo.</p>
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Editar">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar" onclick="deleteTask(1)">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarea 2 -->
+                <div class="task-card bg-white p-4 rounded-xl border border-gray-200 flex items-start gap-4 group" id="task-2">
+                    <div class="pt-1">
+                        <input type="checkbox" class="custom-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" onclick="toggleTask(2)">
+                    </div>
+                    <div class="flex-1 min-w-0 transition-all duration-200" id="content-2">
+                        <h3 class="text-base font-semibold text-gray-900 truncate">Configurar base de datos MySQL</h3>
+                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">Crear el esquema inicial y configurar la conexión en Spring Boot.</p>
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Editar">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar" onclick="deleteTask(2)">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarea 3 (Completada ejemplo) -->
+                <div class="task-card bg-gray-50 p-4 rounded-xl border border-gray-200 flex items-start gap-4 group" id="task-3">
+                    <div class="pt-1">
+                        <input type="checkbox" checked class="custom-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" onclick="toggleTask(3)">
+                    </div>
+                    <div class="flex-1 min-w-0 transition-all duration-200 line-through text-gray-400" id="content-3">
+                        <h3 class="text-base font-semibold truncate">Diseñar Wireframes</h3>
+                        <p class="text-sm mt-1 line-clamp-2">Bocetar la interfaz de usuario basándose en los documentos SNP.</p>
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Editar">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar" onclick="deleteTask(3)">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Estado vacío (oculto por defecto) -->
+            <div id="empty-state" class="hidden text-center py-20">
+                <div class="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="clipboard-list" class="w-10 h-10 text-gray-400"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900">No tienes tareas</h3>
+                <p class="text-gray-500 mt-1">¡Comienza creando una nueva tarea arriba!</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer simple -->
+    <footer class="bg-white border-t border-gray-200 py-4 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 text-center text-xs text-gray-400">
+            &copy; 2025 TaskFlow. Prototipo de Requerimientos.
+        </div>
+    </footer>
+
+    <!-- Modal Nueva Tarea -->
+    <div id="modal-overlay" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm hidden z-50 transition-opacity opacity-0" onclick="closeModal(event)">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl transform transition-all scale-95 opacity-0" id="modal-content" onclick="event.stopPropagation()">
+                
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-900">Nueva Tarea</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-500 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="task-title" class="block text-sm font-medium text-gray-700 mb-1">Título</label>
+                        <input type="text" id="task-title" class="w-full rounded-lg border-gray-300 border shadow-sm focus:border-indigo-500 focus:ring-indigo-500 py-2.5 px-3 text-gray-900 placeholder-gray-400 sm:text-sm" placeholder="Ej: Comprar materiales">
+                    </div>
+                    <div>
+                        <label for="task-desc" class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                        <textarea id="task-desc" rows="3" class="w-full rounded-lg border-gray-300 border shadow-sm focus:border-indigo-500 focus:ring-indigo-500 py-2.5 px-3 text-gray-900 placeholder-gray-400 sm:text-sm resize-none" placeholder="Detalles adicionales..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="bg-gray-50 px-6 py-4 rounded-b-2xl flex justify-end gap-3">
+                    <button onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                        Cancelar
+                    </button>
+                    <button onclick="saveTask()" class="px-4 py-2 text-sm font-medium text-white bg-gray-900 border border-transparent rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 shadow-lg shadow-gray-900/20 transition-all transform active:scale-95">
+                        Guardar Tarea
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // Lógica básica del Modal
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const titleInput = document.getElementById('task-title');
+        const descInput = document.getElementById('task-desc');
+
+        function openModal() {
+            modalOverlay.classList.remove('hidden');
+            // Pequeño timeout para permitir que el navegador renderice antes de añadir la opacidad (efecto fade-in)
+            setTimeout(() => {
+                modalOverlay.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            titleInput.focus();
+        }
+
+        function closeModal(event) {
+            modalOverlay.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+                // Limpiar campos
+                titleInput.value = '';
+                descInput.value = '';
+            }, 200);
+        }
+
+        // Lógica de Creación de Tareas
+        let taskIdCounter = 4; // Empezamos en 4 porque ya hay 3 de ejemplo
+
+        function saveTask() {
+            const title = titleInput.value.trim();
+            const desc = descInput.value.trim();
+
+            if (!title) {
+                titleInput.classList.add('ring-2', 'ring-red-500', 'border-red-500');
+                setTimeout(() => titleInput.classList.remove('ring-2', 'ring-red-500', 'border-red-500'), 2000);
+                return;
+            }
+
+            // Crear HTML de la nueva tarea
+            const newTaskHTML = `
+                <div class="task-card bg-white p-4 rounded-xl border border-gray-200 flex items-start gap-4 group animate-[fadeIn_0.3s_ease-out]" id="task-${taskIdCounter}">
+                    <div class="pt-1">
+                        <input type="checkbox" class="custom-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-all" onclick="toggleTask(${taskIdCounter})">
+                    </div>
+                    <div class="flex-1 min-w-0 transition-all duration-200" id="content-${taskIdCounter}">
+                        <h3 class="text-base font-semibold text-gray-900 truncate">${title}</h3>
+                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">${desc}</p>
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Editar">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar" onclick="deleteTask(${taskIdCounter})">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Insertar al principio de la lista
+            const taskList = document.getElementById('task-list');
+            taskList.insertAdjacentHTML('afterbegin', newTaskHTML);
+            
+            // Reinicializar iconos para el nuevo elemento
+            lucide.createIcons();
+            
+            // Actualizar contador
+            updateCount(1);
+            taskIdCounter++;
+            
+            closeModal();
+            
+            // Ocultar estado vacío si existe
+            document.getElementById('empty-state').classList.add('hidden');
+        }
+
+        // Lógica de Completar/Descompletar
+        function toggleTask(id) {
+            const contentDiv = document.getElementById(`content-${id}`);
+            const card = document.getElementById(`task-${id}`);
+            const checkbox = card.querySelector('input[type="checkbox"]');
+
+            if (checkbox.checked) {
+                // Estilos de completado
+                contentDiv.classList.add('line-through', 'text-gray-400');
+                contentDiv.querySelector('h3').classList.remove('text-gray-900');
+                contentDiv.querySelector('p').classList.remove('text-gray-500'); // Quitar color normal para que herede el gris claro
+                
+                card.classList.remove('bg-white');
+                card.classList.add('bg-gray-50');
+                updateCount(-1);
+            } else {
+                // Estilos de activo
+                contentDiv.classList.remove('line-through', 'text-gray-400');
+                contentDiv.querySelector('h3').classList.add('text-gray-900');
+                contentDiv.querySelector('p').classList.add('text-gray-500');
+                
+                card.classList.add('bg-white');
+                card.classList.remove('bg-gray-50');
+                updateCount(1);
+            }
+        }
+
+        // Lógica de Eliminación
+        function deleteTask(id) {
+            const card = document.getElementById(`task-${id}`);
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            
+            // Si no estaba completada, restar del contador al eliminar
+            if (!checkbox.checked) {
+                updateCount(-1);
+            }
+
+            // Animación de salida
+            card.style.transform = 'translateX(20px)';
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                card.remove();
+                checkEmptyState();
+            }, 300);
+        }
+
+        function updateCount(change) {
+            const countSpan = document.getElementById('task-count');
+            let current = parseInt(countSpan.innerText);
+            countSpan.innerText = Math.max(0, current + change);
+        }
+
+        function checkEmptyState() {
+            const taskList = document.getElementById('task-list');
+            if (taskList.children.length === 0) {
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        }
+
+        // Animación personalizada para entrada de items
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+</html>
